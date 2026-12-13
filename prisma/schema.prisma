@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Staff {
+  id_staff   Int       @id @default(autoincrement())
+  username   String    @unique
+  password   String
+  nama_staff String
+  pesanan    Pesanan[]
+
+  @@map("staff")
+}
+
+model PlatformMitra {
+  id_platform   Int       @id @default(autoincrement())
+  nama_platform String    @unique
+  fee_komisi    Float
+  pesanan       Pesanan[]
+
+  @@map("platform_mitra")
+}
+
+model Menu {
+  id_menu             Int             @id @default(autoincrement())
+  nama_menu           String
+  deskripsi           String
+  harga               Int
+  status_ketersediaan String          @default("Tersedia")
+  kategori            String          @default("Makanan")
+  gambar_url          String?
+  detail_pesanan      DetailPesanan[]
+
+  @@map("menu")
+}
+
+model Pesanan {
+  id_pesanan       String          @id
+  id_staff         Int?
+  id_platform      Int
+  waktu_pesanan    DateTime        @default(now())
+  status_pesanan   String          @default("Menunggu")
+  total_pembayaran Int
+  staff            Staff?          @relation(fields: [id_staff], references: [id_staff], onDelete: SetNull)
+  platform         PlatformMitra   @relation(fields: [id_platform], references: [id_platform], onDelete: Restrict)
+  detail_pesanan   DetailPesanan[]
+
+  @@map("pesanan")
+}
+
+model DetailPesanan {
+  id_detail      Int     @id @default(autoincrement())
+  id_pesanan     String
+  id_menu        Int
+  qty            Int
+  subtotal       Int
+  catatan_khusus String?
+  pesanan        Pesanan @relation(fields: [id_pesanan], references: [id_pesanan], onDelete: Cascade)
+  menu           Menu    @relation(fields: [id_menu], references: [id_menu], onDelete: Restrict)
+
+  @@map("detail_pesanan")
+}
+
